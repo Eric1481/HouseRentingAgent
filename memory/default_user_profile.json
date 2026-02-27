@@ -1,0 +1,32 @@
+{
+  "user_id": "default_user",
+  "budget_history": [
+    {
+      "min": 3600.0,
+      "max": 4400.0,
+      "timestamp": "2026-02-27T23:34:51.092128"
+    }
+  ],
+  "preferred_budget_range": [
+    3600.0,
+    4400.0
+  ],
+  "preferred_districts": [
+    "朝阳区"
+  ],
+  "district_frequency": {
+    "朝阳区": 1
+  },
+  "preferred_room_types": [
+    "1bedroom"
+  ],
+  "room_type_frequency": {
+    "1bedroom": 1
+  },
+  "preferred_facilities": [],
+  "avg_decision_time": null,
+  "favorite_listings": [],
+  "skipped_listings": [],
+  "created_at": "2026-02-27T23:33:14.676941",
+  "updated_at": "2026-02-27T23:34:51.092128"
+}

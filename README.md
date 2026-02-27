@@ -1,6 +1,23 @@
-# 🏠 智能租房AI Agent
+# 🏠 智能租房AI Agent V2
 
-基于Claude大模型的全自动租房推荐系统，能够理解用户自然语言需求，智能分析房源数据，综合多维度因素输出最优推荐。
+基于Claude大模型的全自动租房推荐系统，V2版本新增ReAct思考模式、长短期记忆系统、工具模块和任务规划能力。
+
+## ✨ V2新特性
+
+1. **ReAct模式** - 思考(Thought) → 行动(Action) → 观察(Observation) 循环
+2. **长短期记忆** - 记住用户偏好、历史查询、收藏房源
+3. **工具系统** - Function Call风格的工具调用
+4. **任务规划** - 自动拆解复杂查询为可执行任务
+
+## 版本对比
+
+| 特性 | V1 | V2 |
+|------|-----|-----|
+| 推理模式 | 线性流程 | ReAct循环 |
+| 记忆 | 无 | 长短期记忆 |
+| 工具调用 | 硬编码 | Function Call风格 |
+| 任务规划 | 固定步骤 | 动态拆解 |
+| 可扩展性 | 一般 | 高 |
 
 ## ✨ 核心特性
 
@@ -56,15 +73,34 @@ cp .env.example .env
 
 ### 3. 运行程序
 
+#### V1 模式 (线性流程)
 ```bash
 # 交互模式
 python main.py
 
 # 直接查询
 python main.py "我想在朝阳区租一个一室一厅，预算4000左右"
+```
 
+#### V2 模式 (ReAct + 记忆系统)
+```bash
+# 交互模式 (推荐)
+python main.py --v2
+
+# 直接查询
+python main.py --v2 "我想在朝阳区租一个一室一厅，预算4000左右"
+
+# 运行功能测试
+python main.py --test
+```
+
+#### 其他命令
+```bash
 # 运行示例演示
 python main.py --demo
+
+# 显示帮助
+python main.py --help
 ```
 
 ## 📖 使用示例
@@ -85,18 +121,69 @@ report = chat_houses("朝阳区一室一厅，预算4000，近地铁")
 print(report)
 ```
 
-### 示例2: 复杂需求
+### 示例2: Agent V2 使用
 
 ```python
-from agent import HouseRentingAgent
+from agent_v2 import HouseRentingAgentV2
 
-agent = HouseRentingAgent()
+# 创建V2 Agent (带记忆功能)
+agent = HouseRentingAgentV2(user_id="user123")
 
-# 第一轮查询
-result = agent.search("海淀区两室一厅，精装修，预算7000")
+# 第一次查询
+result = agent.search("海淀区两室一厅，预算7000")
+print(f"找到 {result.total_found} 套房源")
 
-# 细化需求
-result2 = agent.refine_search("希望离中关村软件园近一点，有优惠优先")
+# 查看用户画像（Agent记住了你的偏好）
+profile = agent.get_user_profile()
+print(f"偏好区域: {profile.preferred_districts}")
+
+# 记录反馈
+agent.record_feedback("house_123", "like")  # 喜欢
+agent.record_feedback("house_456", "skip")  # 不喜欢
+
+# 第二次查询会自动考虑历史偏好
+result2 = agent.search("两室一厅，近地铁")  # 自动使用海淀区
+```
+
+### 示例3: ReAct模式详细跟踪
+
+```python
+from react_agent import ReActAgent
+
+agent = ReActAgent(user_id="user456")
+
+# 运行ReAct循环（会打印思考过程）
+result = agent.run("朝阳区一室一厅，预算4000", verbose=True)
+
+print(f"执行了 {result['steps']} 步")
+print("思考历史:")
+for thought in result['thought_history']:
+    print(f"  - {thought['thought']}")
+```
+
+### 示例4: 直接使用工具
+
+```python
+from tools import get_tool_registry
+
+registry = get_tool_registry()
+
+# 搜索房源
+result = registry.execute("search_houses", {
+    "location": "朝阳区",
+    "max_price": 5000,
+    "room_type": "1bedroom"
+})
+print(f"找到 {result['result']['count']} 套房源")
+
+# 价格分析
+result = registry.execute("analyze_price", {
+    "house_id": "test123",
+    "house_price": 4500,
+    "area": 60,
+    "district": "朝阳区"
+})
+print(f"价格评估: {result['result']['assessment']}")
 ```
 
 ## ⚙️ 配置说明
@@ -148,30 +235,47 @@ class APIDataSource:
 
 ```
 HouseRentingAgent/
-├── agent.py              # 主Agent模块
+├── agent.py                 # V1 主Agent模块
+├── agent_v2.py              # V2 主Agent模块 (ReAct)
+├── memory.py                # 记忆系统 (长短期记忆)
+├── tools.py                 # 工具模块 (Function Call)
+├── planner.py               # 任务规划模块
+├── react_agent.py           # ReAct循环实现
 ├── requirement_analyzer.py  # 需求分析器
-├── data_source.py        # 数据源接口
-├── decision_engine.py    # 决策引擎
-├── recommender.py        # 推荐生成器
-├── models.py             # 数据模型
-├── config.py             # 配置管理
-├── main.py               # 程序入口
-├── requirements.txt      # 依赖列表
-├── .env.example          # 环境变量示例
-└── README.md             # 项目说明
+├── data_source.py           # 数据源接口
+├── decision_engine.py       # 决策引擎
+├── recommender.py           # 推荐生成器
+├── models.py                # 数据模型
+├── config.py                # 配置管理
+├── main.py                  # 程序入口
+├── test_v2.py               # V2功能测试
+├── architecture_v2.md       # V2架构设计文档
+├── requirements.txt         # 依赖列表
+├── .env.example             # 环境变量示例
+└── README.md                # 项目说明
 ```
 
 ## 🔧 开发计划
 
+### V1 已完成
 - [x] 核心架构设计
 - [x] 需求分析模块
 - [x] 模拟数据源
 - [x] 决策引擎
 - [x] 推荐生成器
+
+### V2 已完成
+- [x] 长短期记忆系统
+- [x] 工具模块 (Function Call)
+- [x] 任务规划模块
+- [x] ReAct思考循环
+- [x] Agent V2整合
+
+### 待开发
 - [ ] 真实数据源接入
 - [ ] 房源详情页面爬取
-- [ ] 历史记录与收藏功能
-- [ ] Web界面
+- [ ] Web界面 (Gradio/Streamlit)
+- [ ] 多Agent协作
 
 ## 📄 License
 

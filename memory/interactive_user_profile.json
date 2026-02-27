@@ -1,0 +1,28 @@
+{
+  "user_id": "interactive_user",
+  "budget_history": [
+    {
+      "min": 1000.0,
+      "max": 3000.0,
+      "timestamp": "2026-02-27T23:38:08.710076"
+    }
+  ],
+  "preferred_budget_range": [
+    1000.0,
+    3000.0
+  ],
+  "preferred_districts": [
+    "上海"
+  ],
+  "district_frequency": {
+    "上海": 1
+  },
+  "preferred_room_types": [],
+  "room_type_frequency": {},
+  "preferred_facilities": [],
+  "avg_decision_time": null,
+  "favorite_listings": [],
+  "skipped_listings": [],
+  "created_at": "2026-02-27T23:36:31.958103",
+  "updated_at": "2026-02-27T23:38:08.710076"
+}
